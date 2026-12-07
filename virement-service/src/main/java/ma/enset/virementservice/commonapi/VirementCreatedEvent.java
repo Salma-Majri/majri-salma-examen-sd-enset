@@ -3,7 +3,6 @@ package ma.enset.virementservice.commonapi;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import ma.enset.virementservice.commonapi.VirementType;
 
 import java.util.Date;
 

@@ -2,6 +2,8 @@ package ma.enset.virementservice.query;
 
 import lombok.AllArgsConstructor;
 import ma.enset.virementservice.commonapi.VirementCreatedEvent;
+import ma.enset.virementservice.commonapi.VirementState;
+import ma.enset.virementservice.commonapi.VirementStateUpdatedEvent;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Service;
@@ -16,7 +18,7 @@ public class VirementProjection {
 
     @EventHandler
     public void on(VirementCreatedEvent event) {
-        VirementEntity entity = VirementEntity.builder()
+        virementRepository.save(VirementEntity.builder()
                 .virementId(event.getVirementId())
                 .beneficiaryId(event.getBeneficiaryId())
                 .ribSource(event.getRibSource())
@@ -24,8 +26,16 @@ public class VirementProjection {
                 .description(event.getDescription())
                 .dateVirement(event.getDateVirement())
                 .type(event.getType())
-                .build();
-        virementRepository.save(entity);
+                .etat(VirementState.PENDING)
+                .build());
+    }
+
+    @EventHandler
+    public void on(VirementStateUpdatedEvent event) {
+        virementRepository.findById(event.getVirementId()).ifPresent(virement -> {
+            virement.setEtat(event.getNewState());
+            virementRepository.save(virement);
+        });
     }
 
     @QueryHandler

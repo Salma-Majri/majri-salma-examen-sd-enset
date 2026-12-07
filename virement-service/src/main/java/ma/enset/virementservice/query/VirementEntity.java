@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import ma.enset.virementservice.commonapi.VirementState;
 import ma.enset.virementservice.commonapi.VirementType;
 
 import java.util.Date;
@@ -22,4 +23,6 @@ public class VirementEntity {
     private Date dateVirement;
     @Enumerated(EnumType.STRING)
     private VirementType type;
+    @Enumerated(EnumType.STRING)
+    private VirementState etat;
 }

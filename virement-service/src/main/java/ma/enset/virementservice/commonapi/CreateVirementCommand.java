@@ -11,7 +11,7 @@ import java.util.Date;
 public class CreateVirementCommand {
     @TargetAggregateIdentifier
     private String virementId;
-    private String beneficiaireId;
+    private String beneficiaryId;
     private String ribSource;
     private double montant;
     private String description;

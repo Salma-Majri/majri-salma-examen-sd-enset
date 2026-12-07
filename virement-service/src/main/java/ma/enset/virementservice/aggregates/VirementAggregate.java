@@ -2,9 +2,7 @@ package ma.enset.virementservice.aggregates;
 
 import ma.enset.virementservice.clients.BeneficiaireModel;
 import ma.enset.virementservice.clients.BeneficiaireRestClient;
-import ma.enset.virementservice.commonapi.CreateVirementCommand;
-import ma.enset.virementservice.commonapi.VirementCreatedEvent;
-import ma.enset.virementservice.commonapi.VirementType;
+import ma.enset.virementservice.commonapi.*;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -18,55 +16,64 @@ public class VirementAggregate {
 
     @AggregateIdentifier
     private String virementId;
-    private String beneficiaireId;
-    private String ribSource;
     private double montant;
-    private String description;
-    private Date dateVirement;
-    private VirementType type;
+    private VirementState etat;
 
     public VirementAggregate() {
     }
 
     @CommandHandler
-    public VirementAggregate(CreateVirementCommand command, BeneficiaireRestClient beneficiaireRestClient) {
-        // 1. Validation du montant
-        if (command.getMontant() <= 0) {
-            throw new IllegalArgumentException("Erreur métier : Le montant du virement doit être strictement positif !");
+    public VirementAggregate(CreateVirementCommand command, BeneficiaireRestClient client) {
+        if (command.getMontant() <= 100) {
+            throw new IllegalArgumentException("Erreur métier : Le montant doit être strictement supérieur à 100 DH !");
+        }
+        if (!isSoldeSuffisant(command.getRibSource(), command.getMontant())) {
+            throw new IllegalArgumentException("Erreur métier : Solde insuffisant !");
         }
 
-        // 2. Vérification de l'existence du bénéficiaire via OpenFeign
         BeneficiaireModel beneficiaire;
         try {
-            beneficiaire = beneficiaireRestClient.getBeneficiaireById(command.getBeneficiaireId());
+            beneficiaire = client.getBeneficiaireById(command.getBeneficiaryId());
         } catch (Exception e) {
             throw new IllegalArgumentException("Erreur métier : Bénéficiaire introuvable ou service indisponible !");
         }
-
         if (beneficiaire == null || beneficiaire.getBeneficiaryId() == null) {
             throw new IllegalArgumentException("Erreur métier : Le bénéficiaire spécifié n'existe pas !");
         }
 
-        // 3. Émission de l'événement si tout est valide
         AggregateLifecycle.apply(new VirementCreatedEvent(
                 command.getVirementId(),
-                command.getBeneficiaireId(),
+                command.getBeneficiaryId(),
                 command.getRibSource(),
                 command.getMontant(),
                 command.getDescription(),
                 command.getDateVirement() != null ? command.getDateVirement() : new Date(),
-                command.getType()
-        ));
+                command.getType()));
+    }
+
+    @CommandHandler
+    public void handle(UpdateVirementStateCommand command) {
+        if (etat != VirementState.PENDING || command.getNewState() == VirementState.PENDING) {
+            throw new IllegalStateException("Transition interdite : " + etat + " -> " + command.getNewState());
+        }
+        AggregateLifecycle.apply(new VirementStateUpdatedEvent(command.getVirementId(), command.getNewState()));
     }
 
     @EventSourcingHandler
     public void on(VirementCreatedEvent event) {
         this.virementId = event.getVirementId();
-        this.beneficiaireId = event.getBeneficiaryId();
-        this.ribSource = event.getRibSource();
         this.montant = event.getMontant();
-        this.description = event.getDescription();
-        this.dateVirement = event.getDateVirement();
-        this.type = event.getType();
+        this.etat = VirementState.PENDING;
+    }
+
+    @EventSourcingHandler
+    public void on(VirementStateUpdatedEvent event) {
+        this.etat = event.getNewState();
+    }
+
+    // Simulation du service de vérification du solde
+    private boolean isSoldeSuffisant(String rib, double montant) {
+        double solde = 10000;
+        return montant <= solde;
     }
 }
