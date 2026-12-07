@@ -8,7 +8,7 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
       </profile>
-      <profile name="Annotation profile for chat-bot-service" enabled="true">
+      <profile name="Annotation profile for majri-salma-examen-sd-enset" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -19,8 +19,8 @@
         <module name="virement-service" />
         <module name="discovery-service" />
         <module name="gateway-service" />
-        <module name="chat-bot-service" />
         <module name="beneficiaire-service" />
+        <module name="chat-bot-service" />
       </profile>
     </annotationProcessing>
   </component>
