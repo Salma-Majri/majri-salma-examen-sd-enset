@@ -11,7 +11,7 @@ public class ChatController {
 
     public ChatController(ChatClient.Builder builder, ToolCallbackProvider tools) {
         this.chatClient = builder
-                .defaultSystem("Tu es un assistant bancaire. Réponds uniquement avec les données fournies par les outils.")
+                .defaultSystem("Tu es un assistant bancaire. Les montants sont en dirhams (DH). Réponds uniquement avec les données fournies par les outils.")
                 .defaultToolCallbacks(tools)
                 .build();
     }
